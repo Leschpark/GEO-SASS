@@ -436,25 +436,26 @@ a.click();
 
 
 '''
+import os
 def build_project():
-os.makedirs(PROJECT_DIR, exist_ok=True)
-files = {
-"requirements.txt": REQUIREMENTS_TXT,
-"Procfile": PROCFILE,
-".gitignore": GITIGNORE,
-"main.py": MAIN_PY,
-"index.html": INDEX_HTML,
-}
-for filename, content in files.items():
-filepath = os.path.join(PROJECT_DIR, filename)
-with open(filepath, "w", encoding="utf-8") as f:
-f.write(content)
-print(f"Created: {filepath}")
-print("\n--- Complete Setup Finished! ---")
-print("Next steps:")
-print(f"1. Move into the folder:   cd {PROJECT_DIR}")
-print("2. Install libraries:      pip install -r requirements.txt")
-print("3. Add MaxMind DBs:        Place GeoLite2-City.mmdb and GeoLite2-ASN.mmdb inside this folder.")
-print("4. Test locally:           uvicorn main:app --reload")
-if name == "main":
-build_project()
+        os.makedirs(PROJECT_DIR, exist_ok=True)
+        files = {
+        "requirements.txt": REQUIREMENTS_TXT,
+        "Procfile": PROCFILE,
+        ".gitignore": GITIGNORE,
+        "main.py": MAIN_PY,
+        "index.html": INDEX_HTML,
+        }
+        for filename, content in files.items():
+            filepath = os.path.join(PROJECT_DIR, filename)
+            with open(filepath, "w", encoding="utf-8") as f:
+                f.write(content)
+            print(f"Created: {filepath}")
+        print("\n--- Complete Setup Finished! ---")
+        print("Next steps:")
+        print(f"1. Move into the folder:   cd {PROJECT_DIR}")
+        print("2. Install libraries:      pip install -r requirements.txt")
+        print("3. Add MaxMind DBs:        Place GeoLite2-City.mmdb and GeoLite2-ASN.mmdb inside this folder.")
+        print("4. Test locally:           uvicorn main:app --reload")
+if __name__ == "__main__":
+        build_project()

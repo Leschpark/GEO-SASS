@@ -1,0 +1,155 @@
+
+
+
+
+
+GeoTrace Pro — Enterprise URL & Server Intelligence
+
+body { font-family: system-ui, -apple-system, sans-serif; max-width: 1000px; margin: 40px auto; padding: 0 20px; color: #1f2937; background: #fcfcfd; }
+.header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 24px; }
+.card { background: white; border: 1px solid #e5e7eb; border-radius: 10px; padding: 24px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+button { background: #2563eb; color: white; border: none; padding: 10px 18px; border-radius: 6px; cursor: pointer; font-weight: 600; transition: opacity 0.15s; }
+button:hover { opacity: 0.9; }
+button.secondary { background: #e5e7eb; color: #374151; }
+button.buy { background: #059669; }
+input[type="text"], textarea { width: 100%; padding: 10px; margin: 8px 0 16px; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; font-family: inherit; }
+.drop-zone { border: 2px dashed #9ca3af; border-radius: 8px; padding: 20px; text-align: center; margin-bottom: 16px; background: #f9fafb; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; background: white; }
+th, td { border-bottom: 1px solid #e5e7eb; padding: 12px 10px; text-align: left; }
+th { background: #f9fafb; font-weight: 600; }
+.banner { background: #ecfdf5; border: 1px solid #10b981; color: #065f46; padding: 14px; border-radius: 8px; margin-bottom: 20px; }
+.footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid #e5e7eb; font-size: 12px; color: #6b7280; text-align: center; }
+.footer a { color: #2563eb; text-decoration: none; }
+.hidden { display: none; }
+
+
+Payment Successful! Your new Corporate API Key has been emailed to your inbox. Check your spam folder if it does not arrive within 1 minute.
+GeoTrace Pro
+Origin IP, Cloud/CDN Detection & Server Geolocation
+
+
+Buy 5k Credits ($29)
+Buy 50k Credits ($149)
+
+Single URL (Free)
+Corporate Bulk Stack / CSV
+Single URL Lookup
+
+Trace Server
+Corporate Bulk Stack
+Corporate API Key
+Option A: Upload CSV Spreadsheet (URLs in Column A)
+
+
+
+Upload & Process CSV
+Option B: Paste URL Stack (One per line, up to 2,500)
+Process Pasted Stack
+Export Results to CSV
+Trace Results
+
+Domain IP Address Cloud / ISP Host (ASN) City Region Country Coordinates
+
+This product includes GeoLite2 data created by MaxMind, available from maxmind.com.
+const API_BASE = "/api/v1";
+let latestResults = [];
+if (window.location.search.includes("payment=success")) {
+document.getElementById("paymentBanner").classList.remove("hidden");
+}
+function switchMode(mode) {
+document.getElementById('singlePanel').classList.toggle('hidden', mode !== 'single');
+document.getElementById('bulkPanel').classList.toggle('hidden', mode !== 'bulk');
+document.getElementById('tabSingle').classList.toggle('secondary', mode !== 'single');
+document.getElementById('tabBulk').classList.toggle('secondary', mode !== 'bulk');
+}
+async function buyCredits(tier) {
+const res = await fetch(${API_BASE}/billing/create-checkout?tier=${tier}, { method: 'POST' });
+const data = await res.json();
+if (data.checkout_url) window.location.href = data.checkout_url;
+}
+async function runSingle() {
+const url = document.getElementById('singleUrl').value.trim();
+if (!url) return;
+const res = await fetch(${API_BASE}/lookup/single, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ url })
+});
+latestResults = [await res.json()];
+renderTable(latestResults);
+}
+async function runBulk() {
+const apiKey = document.getElementById('apiKey').value.trim();
+const urls = document.getElementById('bulkUrls').value.split('
+').map(u => u.trim()).filter(Boolean);
+if (!urls.length) return;
+const res = await fetch(${API_BASE}/lookup/bulk, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json', 'X-API-Key': apiKey },
+body: JSON.stringify({ urls })
+});
+handleBulkResponse(res);
+}
+async function runCSV() {
+const apiKey = document.getElementById('apiKey').value.trim();
+const fileInput = document.getElementById('csvFile');
+if (!fileInput.files.length) return alert("Please select a .csv file first.");
+const formData = new FormData();
+formData.append("file", fileInput.files[0]);
+const res = await fetch(${API_BASE}/lookup/upload-csv, {
+method: 'POST',
+headers: { 'X-API-Key': apiKey },
+body: formData
+});
+handleBulkResponse(res);
+}
+async function handleBulkResponse(res) {
+if (!res.ok) {
+const err = await res.json();
+return alert("Error: " + err.detail);
+}
+const data = await res.json();
+latestResults = data.results;
+renderTable(latestResults);
+alert(Processed ${data.batch_size} URLs. Remaining credits: ${data.remaining_credits});
+}
+function renderTable(rows) {
+const tbody = document.getElementById('resultsBody');
+tbody.innerHTML = '';
+rows.forEach(r => {
+const tr = document.createElement('tr');
+if (r.status === 'error') {
+tr.innerHTML = <td>${r.url}</td><td colspan="6" style="color:#dc2626;">${r.message}</td>;
+} else {
+tr.innerHTML = `
+${r.domain}
+${r.ip}
+${r.isp_host}
+${r.city}
+${r.region}
+${r.country}
+\({r.latitude}, \){r.longitude}
+`;
+}
+tbody.appendChild(tr);
+});
+document.getElementById('resultsContainer').classList.remove('hidden');
+}
+function exportCSV() {
+if (!latestResults.length) return;
+const headers = ["URL,Domain,IP,ISP_Host,City,Region,Country,Latitude,Longitude"];
+const lines = latestResults.map(r =>
+"${r.url}","${r.domain || ''}","${r.ip || ''}","${r.isp_host || ''}","${r.city || ''}","${r.region || ''}","${r.country || ''}","${r.latitude || ''}","${r.longitude || ''}"
+);
+const blob = new Blob([headers.concat(lines).join('
+')], { type: 'text/csv' });
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = 'geotrace_enterprise_export.csv';
+a.click();
+}
+
+
+

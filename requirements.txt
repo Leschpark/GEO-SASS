@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+geoip2
+dnspython
+pydantic
+stripe
+python-multipart
+resend
